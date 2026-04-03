@@ -1,59 +1,84 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📦 Sistema de Controle de Insumos (API)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema centralizado para controle de estoque de insumos industriais (Rolamentos, Ventoinhas e outros), com foco em rastreabilidade, níveis de acesso e organização visual.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Visão Geral do Projeto
+O objetivo principal é garantir a integridade dos dados e o controle rigoroso de inventário através de:
+* **Rastreabilidade:** Registro de quem retirou, o que, quando e quanto.
+* **Segurança:** Separação clara entre perfis de Administrador e Operador.
+* **Organização:** Sistema visual de cores para status de disponibilidade.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🔐 Níveis de Acesso e Permissões
 
-## Learning Laravel
+### 🛠️ Perfil Administrador (Gestão Total)
+* **Produtos:** Cadastro, edição e exclusão (Soft Delete).
+* **Usuários:** Criação, edição e ativação/desativação de contas.
+* **Categorias:** Configuração e normalização inteligente de nomes.
+* **Auditoria:** Acesso total ao log de movimentações e histórico.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 👤 Perfil Operador (Movimentação)
+* **Consulta:** Visualização do estoque em tempo real com busca dinâmica.
+* **Movimentação:** Registro de entradas e saídas (retiradas).
+* **Filtros:** Busca instantânea por nome, código ou categoria.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 💡 Regras de Negócio Implementadas
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 1. Catálogo e Categorização
+* **Identificação Única:** O sistema impede a duplicidade de nomes/códigos técnicos.
+* **Categorias Inteligentes:** Ao selecionar "Outros", o sistema cria a categoria e normaliza o texto (Ex: "Rolamentos" vs "rolamento") para evitar duplicatas.
+* **Soft Delete:** Produtos "excluídos" permanecem no banco de dados para integridade histórica, mas ficam invisíveis no sistema.
 
-### Premium Partners
+### 2. Controle de Movimentação (Saídas)
+* **Bloqueio de Saldo Negativo:** O sistema cancela automaticamente qualquer retirada superior à quantidade disponível em estoque.
+* **Consistência de Dados:** Uso de transações de banco de dados (`DB::transaction`) para garantir que a atualização do saldo e o registro do log ocorram sem erros.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 3. Sinalização Visual (Status)
+O sistema calcula o status com base na quantidade:
+* **⚫ Preto (Normal):** Estoque em nível adequado.
+* **🔴 Vermelho (Crítico):** Quantidade igual ou inferior ao estoque mínimo de segurança.
+* **🔵 Azul (Pedido):** Marcado manualmente como solicitado ao fornecedor.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 🛠️ Tecnologias e Requisitos
+* **Framework:** Laravel 11
+* **Autenticação:** Laravel Sanctum (Tokens de Acesso)
+* **Banco de Dados:** MySQL / PostgreSQL
+* **PHP:** ^8.2
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 📋 Principais Endpoints
 
-## Security Vulnerabilities
+### Autenticação
+* `POST /api/login`: Autentica e gera token de acesso.
+* `POST /api/logout`: Revoga o token atual.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Movimentações
+* `POST /api/movements`: Registra entrada/saída de itens.
+* `GET /api/movements/history`: (Admin) Lista histórico paginado de logs.
 
-## License
+### Gestão de Produtos
+* `GET /api/products`: Lista produtos com busca dinâmica.
+* `POST /api/products`: (Admin) Cadastra novo produto/categoria.
+* `DELETE /api/products/{id}`: (Admin) Desativa um produto (Soft Delete).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Gestão de Usuários (Admin)
+* `GET /api/users`: Lista todos os usuários.
+* `PATCH /api/users/{id}/status`: Ativa ou desativa um usuário.
+
+---
+
+## ⚙️ Como Instalar
+
+1. Clone o repositório.
+2. Execute `composer install`.
+3. Configure o arquivo `.env` com suas credenciais de banco de dados.
+4. Execute `php artisan migrate --seed` para criar as tabelas e usuários iniciais.
+5. Inicie o servidor com `php artisan serve`.
