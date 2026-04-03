@@ -12,6 +12,10 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+Route::get('/healthcheck', function () {
+    return response()->json(['status' => 'ok'], 200);
+});
+
 // --- ROTAS PÚBLICAS (Login) ---
 Route::post('/login', [AuthController::class, 'login']);
 
